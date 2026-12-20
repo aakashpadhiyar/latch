@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Latch: window management for macOS</title>
+  <meta name="description" content="For Macs with Apple silicon. Latch snaps macOS windows to halves, thirds and corners with a keyboard shortcut or a drag to the screen edge. Small, native, no network access.">
+  <meta name="author" content="Aakash Padhiyar">
+  <meta property="og:title" content="Latch: window management for macOS">
+  <meta property="og:description" content="Snap windows to halves, thirds and corners with a shortcut or a drag.">
+  <meta property="og:image" content="assets/icon-512.png">
+  <meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14171F" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/icon-128.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="Latch home">
+        <img src="assets/icon-128.png" alt="" width="28" height="28">
+        <span>Latch</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#layouts">Layouts</a>
+        <a href="#shortcuts">Shortcuts</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#install">Install</a>
+        <a class="nav-cta" href="https://github.com/aakashpadhiyar/latch/releases/latest/download/Latch.dmg">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="eyebrow">For every Mac with Apple silicon</p>
+        <h1>Put every window in its&nbsp;place.</h1>
+        <p class="lede">
+          Latch snaps windows to halves, thirds and corners. Press a shortcut, or drag a
+          window to the edge of the screen and let go.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/aakashpadhiyar/latch/releases/latest/download/Latch.dmg">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M8 1.5v9m0 0L4.5 7M8 10.5 11.5 7M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Download for Mac
+          </a>
+          <a class="btn btn-ghost" href="#install">How to install</a>
+        </div>
+        <p class="meta">Version 0.1.0 · Apple silicon (M1 and later) · macOS 13 or later · Free</p>
+      </div>
+
+      <figure class="demo" aria-label="Interactive demo">
+        <div class="screen" id="screen">
+          <div class="menubar" aria-hidden="true">
+            <span class="apple"></span><b>Notes</b><span>File</span><span>Edit</span><span>View</span>
+            <img class="mb-icon" src="assets/icon-128.png" alt="">
+          </div>
+          <div class="preview" id="preview" hidden></div>
+          <div class="window" id="win" role="img" aria-label="Sample window">
+            <div class="titlebar" id="titlebar">
+              <i></i><i></i><i></i>
+              <span>Drag me to an edge</span>
+            </div>
+            <div class="content" aria-hidden="true">
+              <p class="l w80"></p><p class="l w60"></p><p class="l w90"></p><p class="l w40"></p><p class="l w70"></p>
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <span id="status">Try it: drag the window to an edge or corner, or press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>←</kbd>.</span>
+        </figcaption>
+        <div class="chips" id="chips" aria-label="Try a shortcut"></div>
+      </figure>
+    </section>
+
+    <section id="layouts" class="section wrap">
+      <div class="section-head">
+        <h2>Layouts that cover the way you work</h2>
+        <p>Every layout is one shortcut away. On a portrait display, Latch switches to top, middle and bottom versions automatically.</p>
+      </div>
+      <div class="layout-grid">
+        <article class="layout-card">
+          <div class="mini"><i style="--c:0;--r:0;--w:12;--h:12"></i><i class="alt" style="--c:12;--r:0;--w:12;--h:12"></i></div>
+          <h3>Halves</h3>
+          <p>Left, right, top or bottom. The everyday split for two apps side by side.</p>
+        </article>
+        <article class="layout-card">
+          <div class="mini"><i style="--c:0;--r:0;--w:12;--h:6"></i><i class="alt" style="--c:12;--r:0;--w:12;--h:6"></i><i class="alt" style="--c:0;--r:6;--w:12;--h:6"></i><i style="--c:12;--r:6;--w:12;--h:6"></i></div>
+          <h3>Quarters</h3>
+          <p>Four windows at once, one in each corner. Drag into a corner to place it.</p>
+        </article>
+        <article class="layout-card">
+          <div class="mini"><i style="--c:0;--r:0;--w:8;--h:12"></i><i class="alt" style="--c:8;--r:0;--w:8;--h:12"></i><i style="--c:16;--r:0;--w:8;--h:12"></i></div>
+          <h3>Thirds</h3>
+          <p>Three columns for wide displays. Drag along the bottom edge to choose one.</p>
+        </article>
+        <article class="layout-card">
+          <div class="mini"><i style="--c:0;--r:0;--w:16;--h:12"></i><i class="alt" style="--c:16;--r:0;--w:8;--h:12"></i></div>
+          <h3>Two thirds</h3>
+          <p>A main window with room for a reference beside it.</p>
+        </article>
+        <article class="layout-card">
+          <div class="mini"><i style="--c:0;--r:0;--w:24;--h:12"></i></div>
+          <h3>Maximize and center</h3>
+          <p>Fill the screen without entering full screen, or center a window at its current size.</p>
+        </article>
+        <article class="layout-card">
+          <div class="mini two"><i style="--c:0;--r:0;--w:12;--h:12"></i></div>
+          <h3>Multiple displays</h3>
+          <p>Send a window to the next or previous display. It keeps its relative size and position.</p>
+        </article>
+      </div>
+      <p class="note">Some apps have a minimum or maximum window size. Latch respects it and aligns the window flush with the screen edge instead of leaving it out of place.</p>
+    </section>
+
+    <section id="shortcuts" class="section wrap">
+      <div class="section-head">
+        <h2>Keyboard shortcuts</h2>
+        <p>All shortcuts use <kbd>⌃</kbd> Control and <kbd>⌥</kbd> Option, so they stay out of the way of the apps you use. Everything is also in the menu bar.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="shortcuts">
+          <thead><tr><th>Layout</th><th>Shortcut</th><th>Drag to</th></tr></thead>
+          <tbody>
+            <tr><td>Left / Right half</td><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>←</kbd> <kbd>⌃</kbd><kbd>⌥</kbd><kbd>→</kbd></td><td>Left or right edge</td></tr>
+            <tr><td>Top / Bottom half</td><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>↑</kbd> <kbd>⌃</kbd><kbd>⌥</kbd><kbd>↓</kbd></td><td>Upper or lower part of a side edge</td></tr>
+            <tr><td>Top left, Top right</td><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>U</kbd> <kbd>⌃</kbd><kbd>⌥</kbd><kbd>I</kbd></td><td>Top corners</td></tr>
+            <tr><td>Bottom left, Bottom right</td><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>J</kbd> <kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd></td><td>Bottom corners</td></tr>
+            <tr><td>Left, Center, Right third</td><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd></td><td>Along the bottom edge</td></tr>
+            <tr><td>Left, Center, Right two thirds</td><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>E</kbd> <kbd>R</kbd> <kbd>T</kbd></td><td>Between the thirds on the bottom edge</td></tr>
+            <tr><td>Maximize</td><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>↩</kbd></td><td>Top edge</td></tr>
+            <tr><td>Center</td><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></td><td></td></tr>
+            <tr><td>Restore previous size</td><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌫</kbd></td><td></td></tr>
+            <tr><td>Next / Previous display</td><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>→</kbd> <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>←</kbd></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="privacy" class="section wrap split">
+      <div class="section-head">
+        <h2>Privacy</h2>
+        <p>
+          Moving another app’s windows requires Accessibility access. When you grant it, macOS lists
+          everything that permission level could allow. Here is what Latch actually uses.
+        </p>
+        <p class="small">If you prefer, choose <em>Choose Apps</em> when macOS asks, and allow Latch to manage only the apps you pick.</p>
+      </div>
+      <ul class="access">
+        <li class="yes"><b>Window position and size</b><span>Read and changed to arrange windows. That is the whole job.</span></li>
+        <li><b>Keystrokes</b><span>Not read. Latch registers its own <kbd>⌃</kbd><kbd>⌥</kbd> shortcuts with macOS and is told only when one is pressed.</span></li>
+        <li><b>Photos, files and browsing history</b><span>Never accessed.</span></li>
+        <li><b>Network</b><span>None. No analytics, no update checks, no accounts.</span></li>
+      </ul>
+    </section>
+
+    <section id="install" class="section wrap">
+      <div class="section-head">
+        <h2>Install</h2>
+        <p>Latch runs from the menu bar and opens at login. It takes about a minute to set up.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Download and open</h3>
+          <p>Open <code>Latch.dmg</code> and drag Latch into the Applications folder.</p>
+        </li>
+        <li>
+          <h3>First launch</h3>
+          <p>Latch isn’t notarized yet, so macOS asks for confirmation. Control-click Latch and choose <b>Open</b>, or use <b>Open Anyway</b> in System Settings › Privacy &amp; Security.</p>
+        </li>
+        <li>
+          <h3>Allow access</h3>
+          <p>Latch opens a short setup guide. Click <b>Request Access</b> and approve it in the dialog. The guide updates the moment access is granted.</p>
+        </li>
+        <li>
+          <h3>Turn off built-in tiling</h3>
+          <p>In System Settings › Desktop &amp; Dock, turn off <b>Drag windows to screen edges to tile</b> so it doesn’t compete with Latch.</p>
+        </li>
+      </ol>
+      <dl class="specs">
+        <div><dt>Requires</dt><dd>A Mac with Apple silicon (M1 or later) running macOS 13 Ventura or later</dd></div>
+        <div><dt>Size</dt><dd>1.1 MB installed</dd></div>
+        <div><dt>Built with</dt><dd>Swift and SwiftUI, with a layout engine in Rust</dd></div>
+        <div><dt>Price</dt><dd>Free</dd></div>
+      </dl>
+    </section>
+
+    <section id="developer" class="section wrap developer">
+      <img src="assets/icon-128.png" alt="" width="72" height="72">
+      <div>
+        <h2>About the developer</h2>
+        <p>
+          Latch is designed and built by <b>Aakash Padhiyar</b>. It started as a personal tool:
+          a small, fast window manager that does one job well and stays out of the way.
+        </p>
+        <p class="links">
+          <a href="https://aakashpadhiyar.github.io/" rel="me">aakashpadhiyar.github.io</a>
+          <a href="https://github.com/aakashpadhiyar" rel="me">GitHub</a>
+          <a href="https://github.com/aakashpadhiyar/latch">Source code</a>
+          <a href="https://github.com/aakashpadhiyar/latch/releases">Release notes</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>© 2026 Aakash Padhiyar</span>
+      <span>macOS is a trademark of Apple Inc. Latch is not affiliated with Apple.</span>
+    </div>
+  </footer>
+
+  <script src="main.js" defer></script>
+</body>
+</html>

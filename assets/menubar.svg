@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 16">
+  <!-- template image: black only, macOS tints it -->
+  <rect x="2" y="1" width="8" height="14" rx="1.6" fill="#000"/>
+  <rect x="12" y="9" width="8" height="6" rx="1.6" fill="#000"/>
+  <rect x="12.6" y="1.6" width="6.8" height="4.8" rx="1.2" fill="none" stroke="#000" stroke-width="1.2" stroke-opacity=".55"/>
+</svg>
