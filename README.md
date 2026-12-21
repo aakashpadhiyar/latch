@@ -59,3 +59,7 @@ Requires Xcode Command Line Tools and Rust.
 ## Developer
 
 Designed and built by [Aakash Padhiyar](https://aakashpadhiyar.github.io/).
+
+## License
+
+[MIT](LICENSE). Free to use, modify and distribute.
