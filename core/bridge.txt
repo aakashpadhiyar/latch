@@ -1,0 +1,10 @@
+latch_act_cells
+latch_axis
+latch_center
+latch_command
+latch_count
+latch_fit
+latch_frame
+latch_hit_test
+latch_map
+latch_target_cells

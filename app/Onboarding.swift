@@ -53,9 +53,12 @@ struct OnboardingView: View {
                  detail: "Latch should appear under Privacy & Security › System & App Protection Override.") {
                 Button("Open Privacy & Security") { SystemSettings.accessibility() }
             }
-            Step(n: 3, title: "Turn off built-in tiling (recommended)",
-                 detail: "In Desktop & Dock, turn off “Drag windows to screen edges to tile” so it doesn’t conflict with Latch.") {
-                Button("Open Desktop & Dock") { SystemSettings.desktopAndDock() }
+            // Only where macOS has its own edge tiling and it is still on.
+            if BuiltInTiling.competesWithLatch() {
+                Step(n: 3, title: "Turn off built-in tiling (recommended)",
+                     detail: "In Desktop & Dock, turn off “Drag windows to screen edges to tile” so it doesn’t conflict with Latch.") {
+                    Button("Open Desktop & Dock") { SystemSettings.desktopAndDock() }
+                }
             }
         }
     }
@@ -148,6 +151,8 @@ private struct Step<Action: View>: View {
 enum LoginItem {
     /// Open at Login defaults to on: registered once, on first launch.
     static func enableByDefaultOnce() {
+        // A disk image or Downloads copy would register a path that goes away. Wait for the real install.
+        guard !RunLocation.current else { return }
         let d = UserDefaults.standard
         // Reinstalled (e.g. from the disk image): keep the user's choice pointing at this copy.
         if d.bool(forKey: "launchAtLogin"), SMAppService.mainApp.status != .enabled { try? SMAppService.mainApp.register() }

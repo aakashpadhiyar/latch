@@ -2,31 +2,11 @@ import AppKit
 import Carbon
 import SwiftUI
 
-extension LRect: @retroactive Equatable {
-    public static func == (a: LRect, b: LRect) -> Bool { (a.x, a.y, a.w, a.h) == (b.x, b.y, b.w, b.h) }
-}
-
-func commandName(_ c: LCommand) -> String { String(cString: c.name) }
-
-/// Carbon key code → menu key equivalent (display only; Carbon hotkeys do the real work).
-func keyEquivalent(_ key: UInt32) -> String {
-    let fn: [UInt32: Int] = [123: NSLeftArrowFunctionKey, 124: NSRightArrowFunctionKey,
-                             125: NSDownArrowFunctionKey, 126: NSUpArrowFunctionKey]
-    if let f = fn[key] { return String(Character(UnicodeScalar(f)!)) }
-    let map: [UInt32: String] = [32: "u", 34: "i", 38: "j", 40: "k", 2: "d", 3: "f", 5: "g",
-                                 14: "e", 15: "r", 17: "t", 8: "c", 36: "\r", 51: "\u{8}"]
-    return map[key] ?? ""
-}
-
-func modifierFlags(_ m: UInt32) -> NSEvent.ModifierFlags {
-    var f: NSEvent.ModifierFlags = []
-    if m & UInt32(controlKey) != 0 { f.insert(.control) }
-    if m & UInt32(optionKey) != 0 { f.insert(.option) }
-    if m & UInt32(cmdKey) != 0 { f.insert(.command) }
-    return f
-}
-
 enum HotKeys {
+    /// Command slots macOS refused to register. It only reports a clash inside this process; another app holding the
+    /// same shortcut is not reported (checked on macOS 27). Both layout tables share slots, so one set covers both.
+    static private(set) var unavailable = Set<UInt32>()
+
     static func register() {
         var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         InstallEventHandler(GetApplicationEventTarget(), { _, event, _ in
@@ -40,8 +20,12 @@ enum HotKeys {
             let c = latch_command(0, i)
             guard c.mods != 0 else { continue }
             var ref: EventHotKeyRef?
-            RegisterEventHotKey(c.key, c.mods, EventHotKeyID(signature: OSType(0x4C54_4348), id: i),
-                                GetApplicationEventTarget(), 0, &ref)
+            let status = RegisterEventHotKey(c.key, c.mods, EventHotKeyID(signature: OSType(0x4C54_4348), id: i),
+                                             GetApplicationEventTarget(), 0, &ref)
+            if status != noErr {
+                unavailable.insert(i)
+                log.error("shortcut for \(commandName(c), privacy: .public) was refused (status \(status))")
+            }
         }
     }
 }
@@ -67,10 +51,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Without Accessibility, macOS silently ignores every move/resize: show it, and notice when it's granted.
         refreshTrust()
         Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.refreshTrust() }
-        // Every launch without permission: system prompt (adds Latch to the list) + our step-by-step guide.
-        if !AXIsProcessTrusted() {
+        // First launch without permission: system prompt (adds Latch to the list) + our step-by-step guide.
+        // After that only the dimmed icon and the menu item remain, so "Not Now" isn't asked again at every login.
+        // Not from a disk image or Downloads: the user is about to move the app, and the real copy must still get the setup.
+        if !AXIsProcessTrusted(), !RunLocation.current, !UserDefaults.standard.bool(forKey: "setupShown") {
+            UserDefaults.standard.set(true, forKey: "setupShown")
             AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary)
             openAccessibility()
+        }
+        if RunLocation.current {
+            log.notice("running from a temporary location: \(Bundle.main.bundlePath, privacy: .public)")
+            DispatchQueue.main.async { self.warnTemporaryLocation() }
+        }
+    }
+
+    private func warnTemporaryLocation() {
+        let a = NSAlert()
+        a.messageText = "Move Latch to Applications"
+        a.informativeText = "Latch is running from a disk image or the Downloads folder. Drag it into the Applications folder and open it from there, so it can open at login and keep its Accessibility access."
+        a.addButton(withTitle: "OK")
+        a.addButton(withTitle: "Quit Latch")
+        NSApp.activate(ignoringOtherApps: true)
+        if a.runModal() == .alertSecondButtonReturn { NSApp.terminate(nil) }
+    }
+
+    /// latch://snap/left. Off unless the user turns it on in Settings: any web page can open such a link.
+    func application(_: NSApplication, open urls: [URL]) {
+        for url in urls {
+            guard UserDefaults.standard.bool(forKey: "urlScheme") else {
+                log.notice("ignored a latch:// link: the setting is off")
+                Toast.shared.show("Latch ignored a latch:// link. Turn on “Allow latch:// links” in Settings to use them.", once: "url-off")
+                continue
+            }
+            guard let i = LatchURL.command(for: url) else { log.notice("unknown latch:// link: \(url.absoluteString, privacy: .public)"); NSSound.beep(); continue }
+            Snapper.shared.perform(i)
         }
     }
 
@@ -109,8 +123,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         for i in 0..<latch_count(axis) {
             let c = latch_command(axis, i)
             if Int(c.kind) == LATCH_DIVIDER { menu.addItem(.separator()); continue }
-            let mi = NSMenuItem(title: commandName(c), action: #selector(run(_:)), keyEquivalent: keyEquivalent(c.key))
-            mi.keyEquivalentModifierMask = modifierFlags(c.mods)
+            let taken = HotKeys.unavailable.contains(i)
+            let mi = NSMenuItem(title: commandName(c), action: #selector(run(_:)), keyEquivalent: taken ? "" : keyEquivalent(c.key))
+            mi.keyEquivalentModifierMask = taken ? [] : modifierFlags(c.mods)
             mi.tag = Int(i)
             mi.target = self
             mi.image = Thumbnail.image(axis: axis, index: i)

@@ -4,19 +4,6 @@ import os
 
 let log = Logger(subsystem: "io.github.aakashpadhiyar.latch", category: "snap")
 
-// NSScreen uses bottom-left origin; AX (and the Rust core) use top-left.
-enum Geo {
-    static var primaryHeight: CGFloat { NSScreen.screens.first?.frame.height ?? 0 }
-    static func ax(_ r: NSRect) -> LRect { LRect(x: r.minX, y: primaryHeight - r.maxY, w: r.width, h: r.height) }
-    static func ns(_ r: LRect) -> NSRect { NSRect(x: r.x, y: primaryHeight - r.y - r.h, width: r.w, height: r.h) }
-    static func axPoint(_ p: NSPoint) -> CGPoint { CGPoint(x: p.x, y: primaryHeight - p.y) }
-
-    static func screen(containing r: LRect) -> NSScreen {
-        let c = NSPoint(x: r.x + r.w / 2, y: primaryHeight - (r.y + r.h / 2))
-        return NSScreen.screens.first { NSMouseInRect(c, $0.frame, false) } ?? NSScreen.main ?? NSScreen.screens[0]
-    }
-}
-
 struct Win {
     let el: AXUIElement
 
@@ -31,7 +18,11 @@ struct Win {
         lastApp = NSWorkspace.shared.frontmostApplication.map(\.processIdentifier).flatMap { $0 == getpid() ? nil : $0 }
     }
 
+    /// Set when the last `focused()` found an app that refused Accessibility access (limited "Choose Apps" mode).
+    static var blockedApp: String?
+
     static func focused() -> Win? {
+        blockedApp = nil
         var candidates: [pid_t] = []
         var app: CFTypeRef?
         if AXUIElementCopyAttributeValue(AXUIElementCreateSystemWide(), kAXFocusedApplicationAttribute as CFString, &app) == .success,
@@ -43,7 +34,11 @@ struct Win {
         if let p = lastApp { candidates.append(p) }
         for pid in candidates where pid != getpid() {
             let el = AXUIElementCreateApplication(pid)
-            if let w = attr(el, kAXFocusedWindowAttribute) ?? attr(el, kAXMainWindowAttribute) { return Win(el: w) }
+            var err = AXError.success
+            if let w = attr(el, kAXFocusedWindowAttribute, &err) ?? attr(el, kAXMainWindowAttribute) { return Win(el: w) }
+            if err == .apiDisabled || err == .cannotComplete, blockedApp == nil {
+                blockedApp = NSRunningApplication(processIdentifier: pid)?.localizedName ?? "this app"
+            }
         }
         return nil
     }
@@ -65,11 +60,18 @@ struct Win {
         return nil
     }
 
-    private static func attr(_ el: AXUIElement, _ name: String) -> AXUIElement? {
+    private static func attr(_ el: AXUIElement, _ name: String, _ error: UnsafeMutablePointer<AXError>? = nil) -> AXUIElement? {
         var v: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(el, name as CFString, &v) == .success, let v,
-              CFGetTypeID(v) == AXUIElementGetTypeID() else { return nil }
+        let r = AXUIElementCopyAttributeValue(el, name as CFString, &v)
+        error?.pointee = r
+        guard r == .success, let v, CFGetTypeID(v) == AXUIElementGetTypeID() else { return nil }
         return (v as! AXUIElement)
+    }
+
+    /// Native full screen (its own Space). Windows in it can't be moved.
+    var isFullScreen: Bool {
+        var v: CFTypeRef?
+        return AXUIElementCopyAttributeValue(el, "AXFullScreen" as CFString, &v) == .success && (v as? Bool) == true
     }
 
     var id: Int { Int(CFHash(el)) }
@@ -109,7 +111,13 @@ final class Snapper {
     private var snapped: [Int: LRect] = [:]
 
     func perform(_ i: UInt32, on win: Win? = Win.focused()) {
-        guard let win, let f = win.frame else { log.notice("command \(i): no focused window (trusted=\(AXIsProcessTrusted()))"); NSSound.beep(); return }
+        guard let win, let f = win.frame else { noWindow(i, blocked: win == nil ? Win.blockedApp : nil); return }
+        if win.isFullScreen {
+            log.notice("command \(i): window is in full screen")
+            Toast.shared.show("Latch can’t move a full-screen window. Exit full screen first.")
+            NSSound.beep()
+            return
+        }
         log.notice("command \(i) on window at \(f.x),\(f.y)")
         let screen = Geo.screen(containing: f)
         let vis = Geo.ax(screen.visibleFrame), axis = latch_axis(Geo.ax(screen.frame))
@@ -127,6 +135,17 @@ final class Snapper {
             apply(latch_map(f, vis, Geo.ax(to.visibleFrame)), to: win)
         default: break
         }
+    }
+
+    /// Say why nothing moved, instead of only beeping.
+    private func noWindow(_ i: UInt32, blocked: String?) {
+        log.notice("command \(i): no window (trusted=\(AXIsProcessTrusted()), blocked=\(blocked ?? "none", privacy: .public))")
+        if !AXIsProcessTrusted() {
+            Toast.shared.show("Latch needs Accessibility access. Open Latch’s menu to set it up.", once: "no-access")
+        } else if let app = blocked {
+            Toast.shared.show("Latch can’t reach \(app)’s windows. If you chose limited access, add \(app) under Privacy & Security.", once: "blocked-\(app)")
+        }
+        NSSound.beep()
     }
 
     func apply(_ r: LRect, to win: Win) {

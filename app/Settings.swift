@@ -56,13 +56,6 @@ struct GridPreview: View {
     }
 }
 
-func shortcutText(_ c: LCommand) -> String {
-    let m = modifierFlags(c.mods)
-    let glyphs = [UInt32: String](uniqueKeysWithValues: [(123, "←"), (124, "→"), (125, "↓"), (126, "↑"), (36, "↩"), (51, "⌫")])
-    return (m.contains(.control) ? "⌃" : "") + (m.contains(.option) ? "⌥" : "") + (m.contains(.command) ? "⌘" : "")
-        + (glyphs[c.key] ?? keyEquivalent(c.key).uppercased())
-}
-
 struct CommandsView: View {
     let axis: UInt32
 
@@ -81,9 +74,13 @@ struct CommandsView: View {
                         }
                         Text(commandName(c))
                         Spacer()
-                        Text(shortcutText(c)).font(.system(.body, design: .rounded)).foregroundStyle(.secondary)
-                            .padding(.horizontal, 8).padding(.vertical, 3)
-                            .background(.quaternary, in: RoundedRectangle(cornerRadius: 5))
+                        if HotKeys.unavailable.contains(i) {
+                            Text("Not registered").font(.callout).foregroundStyle(.orange)
+                        } else {
+                            Text(shortcutText(c)).font(.system(.body, design: .rounded)).foregroundStyle(.secondary)
+                                .padding(.horizontal, 8).padding(.vertical, 3)
+                                .background(.quaternary, in: RoundedRectangle(cornerRadius: 5))
+                        }
                     }
                     .padding(.vertical, 2)
                 }
@@ -105,11 +102,13 @@ struct SettingsView: View {
     @AppStorage("dragSnapping") private var drag = true
     // No @State: Command Line Tools ship without the SwiftUI macro plugin.
     @AppStorage("launchAtLogin") private var login = false
+    @AppStorage("urlScheme") private var urlScheme = false
 
     var body: some View {
         TabView {
             Form {
                 Toggle("Open at Login", isOn: Binding(get: { login }, set: { v in
+                    if v, RunLocation.current { NSSound.beep(); return }
                     do { try v ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister(); login = v }
                     catch { NSSound.beep() }
                 }))
@@ -122,6 +121,14 @@ struct SettingsView: View {
                             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
                         }
                     }
+                }
+                Toggle("Allow latch:// links (for scripts)", isOn: $urlScheme)
+                Text("With this on, `open \"latch://snap/left\"` snaps the focused window. Layout names are lowercase with dashes: top-left, center-third, maximize, next-display, restore. Off by default, because any web page can open such a link.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                if !HotKeys.unavailable.isEmpty {
+                    let names = HotKeys.unavailable.sorted().map { commandName(latch_command(0, $0)) }.joined(separator: ", ")
+                    Label("macOS refused the shortcuts for: \(names). The menu and the drag zones still work. If a shortcut does nothing, another app may be using it. Quit that app, or turn off its shortcut.", systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote).foregroundStyle(.orange)
                 }
                 Text("In the layout lists, orange areas mark where to drop a window for each layout.")
                     .font(.footnote).foregroundStyle(.secondary)

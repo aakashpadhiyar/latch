@@ -48,7 +48,7 @@
           </a>
           <a class="btn btn-ghost" href="#install">How to install</a>
         </div>
-        <p class="meta">Version 0.1.0 · Apple silicon (M1 and later) · macOS 13 or later · Free</p>
+        <p class="meta">Version 0.1.1 · Apple silicon (M1 and later) · macOS 13 or later · Free</p>
       </div>
 
       <figure class="demo" aria-label="Interactive demo">
@@ -112,7 +112,7 @@
           <p>Send a window to the next or previous display. It keeps its relative size and position.</p>
         </article>
       </div>
-      <p class="note">Some apps have a minimum or maximum window size. Latch respects it and aligns the window flush with the screen edge instead of leaving it out of place.</p>
+      <p class="note">Some apps have a minimum or maximum window size. Latch respects it and aligns the window flush with the screen edge instead of leaving it out of place. A window in native full screen is left alone, and Latch tells you to exit full screen first.</p>
     </section>
 
     <section id="shortcuts" class="section wrap">
@@ -137,6 +137,7 @@
           </tbody>
         </table>
       </div>
+      <p class="note">If a shortcut does nothing, another window manager may already use it: quit that app or turn off its shortcut. The menu and the drag zones work either way. Scripts can use links like <code>latch://snap/left</code> once you turn them on in Settings; they are off by default.</p>
     </section>
 
     <section id="privacy" class="section wrap split">

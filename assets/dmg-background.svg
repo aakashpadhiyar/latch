@@ -1,15 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+  <!-- Disk image window, 640 x 400. Finder puts the app icon at (170, 210) and Applications at (470, 210), 112 pt icons.
+       Keep x 110-230 and 410-530, y 150-295 clear for the icons and their names. VERSION is filled in by dmg.sh. -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F7F8FC"/>
-      <stop offset="1" stop-color="#E9ECF5"/>
-    </linearGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#D9D2C3"/>
+    </pattern>
   </defs>
-  <rect width="640" height="400" fill="url(#bg)"/>
-  <text x="320" y="64" text-anchor="middle" font-family="-apple-system, Helvetica Neue, sans-serif" font-size="22" font-weight="600" fill="#1D1D1F">Install Latch</text>
-  <text x="320" y="92" text-anchor="middle" font-family="-apple-system, Helvetica Neue, sans-serif" font-size="14" fill="#6E6E73">Drag Latch to the Applications folder.</text>
-  <!-- arrow between icon slots (app at x=170, Applications at x=470, y=210) -->
-  <path d="M262 210 H 368" stroke="#9AA3B5" stroke-width="5" stroke-linecap="round" fill="none"/>
-  <path d="M356 196 L 378 210 L 356 224" stroke="#9AA3B5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  <text x="320" y="368" text-anchor="middle" font-family="-apple-system, Helvetica Neue, sans-serif" font-size="11" fill="#8E8E93">© 2026 Aakash Padhiyar · aakashpadhiyar.github.io</text>
+
+  <!-- paper -->
+  <rect width="640" height="400" fill="#F4F1EA"/>
+  <rect x="0" y="120" width="640" height="200" fill="url(#dots)"/>
+
+  <!-- crop marks -->
+  <g stroke="#C9C1B0" stroke-width="1" fill="none">
+    <path d="M20 32 V20 H32"/>
+    <path d="M608 20 H620 V32"/>
+    <path d="M20 368 V380 H32"/>
+    <path d="M608 380 H620 V368"/>
+  </g>
+
+  <!-- heading, set left like a label -->
+  <text x="40" y="50" font-family="Menlo, monospace" font-size="10" letter-spacing="1.6" fill="#8A8373">LATCH VERSION · WINDOW MANAGER FOR MAC</text>
+  <text x="40" y="80" font-family="Helvetica Neue, Helvetica, sans-serif" font-size="22" font-weight="600" fill="#1E2230">Drag Latch into Applications</text>
+  <text x="40" y="102" font-family="Helvetica Neue, Helvetica, sans-serif" font-size="13" fill="#6B6658">Then open it from there. Latch asks for one permission and explains why.</text>
+
+  <!-- the move, drawn like Latch's own drag preview: a dashed track and the amber pane snapping into place -->
+  <path d="M252 210 H366" stroke="#B9B09D" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>
+  <rect x="372" y="196" width="18" height="28" rx="4" fill="#F2A93B"/>
+  <path d="M377 203 L 384 210 L 377 217" stroke="#1E2230" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- credit -->
+  <path d="M40 346 H600" stroke="#DDD6C8" stroke-width="1"/>
+  <text x="40" y="370" font-family="Helvetica Neue, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#3A3F4B">Designed and built by Aakash Padhiyar</text>
+  <text x="600" y="370" text-anchor="end" font-family="Menlo, monospace" font-size="10.5" fill="#8A8373">aakashpadhiyar.github.io</text>
 </svg>

@@ -2,3 +2,5 @@ build/
 core/target/
 .rust/
 .DS_Store
+promo/
+PLAN.md
